@@ -153,10 +153,10 @@ function ear_mcp_handle( $msg ) {
 				'capabilities'    => array( 'tools' => array( 'listChanged' => false ) ),
 				'serverInfo'      => array(
 					'name'    => ear_server_name(),
-					'title'   => get_bloginfo( 'name' ) . ' store',
+					'title'   => ear_brand_name() . ' store',
 					'version' => EAR_VERSION,
 				),
-				'instructions'    => 'Read-only tools for the ' . get_bloginfo( 'name' ) . ' store: search products, get prices and product details, and find contact and policy pages. Purchases are made on the website.',
+				'instructions'    => 'Read-only tools for the ' . ear_brand_name() . ' store: search products, get prices and product details, and find contact and policy pages. Purchases are made on the website.',
 			) );
 
 		case 'ping':
@@ -239,11 +239,11 @@ function ear_server_card() {
 		'version'         => '1.0',
 		'protocolVersion' => EAR_MCP_PROTOCOL_VERSIONS[0],
 		'name'            => ear_server_name(),
-		'title'           => get_bloginfo( 'name' ) . ' store',
-		'description'     => 'Read-only MCP server for the ' . get_bloginfo( 'name' ) . ' online store: product search, prices and store information.',
+		'title'           => ear_brand_name() . ' store',
+		'description'     => 'Read-only MCP server for the ' . ear_brand_name() . ' online store: product search, prices and store information.',
 		'serverInfo'      => array(
 			'name'    => ear_server_name(),
-			'title'   => get_bloginfo( 'name' ) . ' store',
+			'title'   => ear_brand_name() . ' store',
 			'version' => EAR_VERSION,
 		),
 		'websiteUrl'      => home_url( '/' ),

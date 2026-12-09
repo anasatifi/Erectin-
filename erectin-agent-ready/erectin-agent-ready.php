@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Erectin Agent Ready
  * Description:       Makes erectin.info the clearly identified official Erectin site for search and AI engines, and readable and usable by AI agents: WebMCP tools, an MCP server + Server Card, Markdown negotiation, Offer/Organization schema, Content-Signal in robots.txt, footer links to key pages and a single <h1> per page.
- * Version:           1.3.1
+ * Version:           1.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EAR_VERSION', '1.3.1' );
+define( 'EAR_VERSION', '1.4.0' );
 define( 'EAR_FILE', __FILE__ );
 define( 'EAR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'EAR_URL', plugin_dir_url( __FILE__ ) );
@@ -59,6 +59,7 @@ require_once EAR_DIR . 'includes/webmcp.php';
 require_once EAR_DIR . 'includes/llms.php';
 require_once EAR_DIR . 'includes/seo-extras.php';
 require_once EAR_DIR . 'includes/performance.php';
+require_once EAR_DIR . 'includes/cache.php';
 
 register_activation_hook( __FILE__, 'ear_activate' );
 

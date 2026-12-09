@@ -24,6 +24,8 @@ check( 'org brand + description', 'Brand' === $org['brand']['@type'] && false !=
 
 $p = ear_enrich_node( array( '@type' => 'Product', 'name' => 'Erectin 1 month' ) );
 check( 'product gets brand + manufacturer', 'Erectin' === $p['brand']['name'] && 'https://erectin.info/#organization' === $p['manufacturer']['@id'] );
+$p = ear_enrich_node( array( '@type' => 'Product', 'brand' => array( '@type' => 'Brand', 'name' => 'Erectin capsules' ) ) );
+check( 'brand variant unified', 'Erectin' === $p['brand']['name'] && 'https://erectin.info/#brand' === $p['brand']['@id'] );
 $p = ear_enrich_node( array( '@type' => 'Product', 'brand' => array( '@type' => 'Brand', 'name' => 'Other' ) ) );
 check( 'other brand left alone', 'Other' === $p['brand']['name'] );
 check( 'non-schema node untouched', array( '@type' => 'WebPage', 'x' => 1 ) === ear_enrich_node( array( '@type' => 'WebPage', 'x' => 1 ) ) );

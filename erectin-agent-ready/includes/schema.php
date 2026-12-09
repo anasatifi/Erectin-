@@ -140,7 +140,8 @@ function ear_enrich_node( $node ) {
 	if ( in_array( 'Product', $types, true ) ) {
 		$brand = isset( $node['brand'] ) ? $node['brand'] : null;
 		$name  = is_array( $brand ) ? ( $brand['name'] ?? '' ) : (string) $brand;
-		if ( '' === $name || 0 === strcasecmp( $name, ear_brand_name() ) ) {
+		// Unify variants such as "Erectin capsules" into the one Brand entity.
+		if ( '' === $name || false !== stripos( $name, ear_brand_name() ) ) {
 			$node['brand'] = ear_brand_node();
 		}
 		if ( empty( $node['manufacturer'] ) ) {
