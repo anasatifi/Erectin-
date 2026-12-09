@@ -13,6 +13,7 @@ Fixes the eight agent-readiness findings for erectin.info (WordPress + WooCommer
 | 7 | No Markdown | `Accept: text/markdown` (or `?format=markdown`) returns `text/markdown` for the homepage, pages, posts, products and shop/category pages. HTML gets `Vary: Accept` and a `<link rel="alternate" type="text/markdown">` | `includes/markdown.php` |
 | + | Official brand signals | `Brand` node (Erectin / إيريكتين) and `brand` + `manufacturer` on every Product — ours, Rank Math's and WooCommerce's — pointing at this site; Organization gets `alternateName` and an Arabic description | `includes/brand.php`, `includes/schema.php` |
 | + | AI engines | `/llms.txt` in Arabic: states this is the official Erectin site, lists products with prices, key pages and official profiles | `includes/llms.php` |
+| + | Image alt text, lighter pages | Empty `alt` on product and attachment images is filled from the product name or image title (camera file names skipped); WordPress emoji script removed | `includes/seo-extras.php` |
 | 8 | 4 `<h1>` elements | Keeps the first `<h1>` on each rendered page and demotes the rest to `<h2>` (scripts and comments untouched) | `includes/headings.php` |
 
 ## Rank Math
