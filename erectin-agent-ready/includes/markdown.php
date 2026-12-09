@@ -145,6 +145,22 @@ function ear_build_markdown() {
 	return apply_filters( 'ear_markdown', $front_matter . preg_replace( "/\n{3,}/", "\n\n", $body ) );
 }
 
+/**
+ * Never let a page cache store the Markdown version of a page: it shares the
+ * page's URL, so a cached copy would be served to browsers and search engines.
+ */
+function ear_markdown_no_store() {
+	do_action( 'litespeed_control_set_nocache', 'Markdown response' ); // LiteSpeed Cache plugin.
+	if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+		define( 'DONOTCACHEPAGE', true ); // WP Rocket, W3TC, WP Super Cache, etc.
+	}
+	if ( ! headers_sent() ) {
+		header( 'X-LiteSpeed-Cache-Control: no-cache' );
+		header( 'Cache-Control: private, no-store, max-age=0' );
+		header( 'CDN-Cache-Control: no-store' );
+	}
+}
+
 add_action( 'template_redirect', static function () {
 	if ( ! ear_is_frontend_page() || is_404() ) {
 		return;
@@ -155,6 +171,7 @@ add_action( 'template_redirect', static function () {
 	}
 	$markdown = ear_build_markdown();
 	status_header( 200 );
+	ear_markdown_no_store();
 	header( 'Content-Type: text/markdown; charset=utf-8' );
 	header( 'X-Markdown-Tokens: ' . (int) ceil( strlen( $markdown ) / 4 ) );
 	echo $markdown; // phpcs:ignore WordPress.Security.EscapeOutput -- plain-text response.
