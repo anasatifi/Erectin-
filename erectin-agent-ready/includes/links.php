@@ -41,10 +41,15 @@ add_action( 'wp_footer', static function () {
 	if ( ! $links ) {
 		return;
 	}
-	echo "\n<nav class=\"ear-site-info\" aria-label=\"" . esc_attr( ear_label( 'Site information' ) ) . "\" style=\"text-align:center;font-size:14px;padding:16px 12px;line-height:2\">";
+	// Tap targets: at least 48px tall with 8px gaps (Lighthouse "target-size").
+	echo "\n<style id=\"ear-site-info-css\">"
+		. '.ear-site-info{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:16px 12px;font-size:15px}'
+		. '.ear-site-info a{display:inline-flex;align-items:center;min-height:48px;min-width:48px;padding:0 14px;box-sizing:border-box;text-decoration:underline}'
+		. "</style>\n";
+	echo '<nav class="ear-site-info" aria-label="' . esc_attr( ear_label( 'Site information' ) ) . '">';
 	$items = array();
 	foreach ( $links as $label => $url ) {
-		$items[] = '<a href="' . esc_url( $url ) . '" style="margin:0 10px">' . esc_html( $label ) . '</a>';
+		$items[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
 	}
 	echo implode( '', $items ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 	echo "</nav>\n";
