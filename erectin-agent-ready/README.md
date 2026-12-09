@@ -14,6 +14,7 @@ Fixes the eight agent-readiness findings for erectin.info (WordPress + WooCommer
 | + | Official brand signals | `Brand` node (Erectin / إيريكتين) and `brand` + `manufacturer` on every Product — ours, Rank Math's and WooCommerce's — pointing at this site; Organization gets `alternateName` and an Arabic description | `includes/brand.php`, `includes/schema.php` |
 | + | AI engines | `/llms.txt` in Arabic: states this is the official Erectin site, lists products with prices, key pages and official profiles | `includes/llms.php` |
 | + | Image alt text, lighter pages | Empty `alt` on product and attachment images is filled from the product name or image title (camera file names skipped); WordPress emoji script removed | `includes/seo-extras.php` |
+| + | PageSpeed (LCP, landmarks) | The first large non-logo image loads eagerly with `fetchpriority="high"` and a `<link rel="preload">`, and is excluded from LiteSpeed / other lazy-loaders (`data-no-lazy`, `skip-lazy`). Pages without a `<main>` get `role="main"` and an `id="content"` target for the skip link | `includes/performance.php` |
 | 8 | 4 `<h1>` elements | Keeps the first `<h1>` on each rendered page and demotes the rest to `<h2>` (scripts and comments untouched) | `includes/headings.php` |
 
 ## Rank Math

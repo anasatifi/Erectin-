@@ -53,5 +53,29 @@ check( 'robots keeps sitemap', false !== strpos( $robots, 'Sitemap: https://erec
 check( 'robots idempotent', $robots === $filters['robots_txt']( $robots ) );
 check( 'robots with no group', 0 === strpos( $filters['robots_txt']( '' ), "User-agent: *\n#" ) );
 
+// LCP image.
+$page = '<html><head><title>x</title></head><body><a class="skip-link screen-reader-text" href="#content">Skip</a>'
+	. '<img src="/logo.png" width="400" height="80" class="custom-logo" alt="Erectin">'
+	. '<img src="https://erectin.info/i/small.webp" width="120" height="120" alt="">'
+	. '<img loading="lazy" decoding="async" width="1200" height="1200" src="https://erectin.info/wp-content/uploads/2026/09/hero.webp" class="attachment-full size-full wp-image-7156" alt="ايريكتين erectin" srcset="https://erectin.info/wp-content/uploads/2026/09/hero.webp 1200w, https://erectin.info/wp-content/uploads/2026/09/hero-300x300.webp 300w" sizes="(max-width: 1200px) 100vw, 1200px">'
+	. '<img loading="lazy" width="800" src="/second.webp" alt="b"></body></html>';
+list( $out, $preload ) = ear_prioritize_lcp_image( $page );
+check( 'lcp: hero gets eager + high priority', (bool) preg_match( '~<img loading="eager" fetchpriority="high" data-no-lazy="1" data-skip-lazy="1"[^>]*class="skip-lazy no-lazy attachment-full[^>]*wp-image-7156~', $out ) );
+check( 'lcp: lazy removed from hero only', 1 === substr_count( $out, 'loading="lazy"' ) && false !== strpos( $out, 'loading="lazy" width="800"' ) );
+check( 'lcp: logo and small image untouched', false !== strpos( $out, '<img src="/logo.png" width="400" height="80" class="custom-logo" alt="Erectin">' ) && false !== strpos( $out, '<img src="https://erectin.info/i/small.webp" width="120"' ) );
+check( 'lcp: preload tag', 0 === strpos( $preload, '<link rel="preload" as="image" fetchpriority="high" href="https://erectin.info/wp-content/uploads/2026/09/hero.webp" imagesrcset="' ) && false !== strpos( $preload, 'imagesizes="(max-width: 1200px) 100vw, 1200px"' ) );
+list( , $p2 ) = ear_prioritize_lcp_image( '<body><img src="data:image/gif;base64,R0" data-src="/real.webp" width="900"></body>' );
+check( 'lcp: uses data-src when already lazy', false !== strpos( $p2, 'href="/real.webp"' ) );
+check( 'lcp: no candidate -> unchanged', array( '<body><img src="/a.png" width="50"></body>', '' ) === ear_prioritize_lcp_image( '<body><img src="/a.png" width="50"></body>' ) );
+
+// Landmarks.
+$el = '<body><a href="#content">Skip</a><div data-elementor-type="header" class="h">H</div><div data-elementor-type="wp-page" data-elementor-id="12" class="elementor elementor-12">Body</div></body>';
+$lm = ear_add_main_landmark( $el );
+check( 'landmark: elementor page body gets id + role', false !== strpos( $lm, '<div id="content" role="main" data-elementor-type="wp-page"' ) );
+check( 'landmark: header untouched', false !== strpos( $lm, '<div data-elementor-type="header" class="h">' ) );
+check( 'landmark: existing #content gets role', false !== strpos( ear_add_main_landmark( '<body><div class="x" id="content">c</div></body>' ), '<div role="main" class="x" id="content">' ) );
+$ok = '<body><main id="content">c</main></body>';
+check( 'landmark: already fine -> unchanged', $ok === ear_add_main_landmark( $ok ) );
+
 echo $fail ? "\n$fail failed\n" : "\nall passed\n";
 exit( $fail ? 1 : 0 );

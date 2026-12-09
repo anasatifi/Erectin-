@@ -234,3 +234,86 @@ function ear_md_table( DOMNode $table, $base ) {
 	}
 	return $out . "\n";
 }
+
+/**
+ * Find the likely LCP image (the first <img> in <body> declared at least
+ * 300px wide that isn't a logo), load it eagerly with high priority, keep
+ * lazy-load plugins (LiteSpeed, WP Rocket, Smush...) away from it, and
+ * return a matching <link rel="preload"> for <head>.
+ *
+ * @param string $html
+ * @return array{0:string,1:string} [ html, preload tag or '' ]
+ */
+function ear_prioritize_lcp_image( $html ) {
+	$body = stripos( $html, '<body' );
+	if ( false === $body || ! preg_match_all( '~<img\b[^>]*>~i', $html, $m, PREG_OFFSET_CAPTURE, $body ) ) {
+		return array( $html, '' );
+	}
+	foreach ( $m[0] as $match ) {
+		list( $tag, $offset ) = $match;
+		$attr = static function ( $name ) use ( $tag ) {
+			return preg_match( '~\s' . preg_quote( $name, '~' ) . '\s*=\s*(["\'])(.*?)\1~is', $tag, $a ) ? $a[2] : null;
+		};
+		if ( (int) $attr( 'width' ) < 300 || preg_match( '~logo|icon|avatar|emoji~i', (string) $attr( 'class' ) . ' ' . (string) $attr( 'alt' ) ) ) {
+			continue;
+		}
+		$src    = $attr( 'src' );
+		$srcset = $attr( 'srcset' );
+		if ( ! $src || 0 === strpos( $src, 'data:' ) ) {
+			$src    = $attr( 'data-src' ) ? $attr( 'data-src' ) : $attr( 'data-lazy-src' );
+			$srcset = $attr( 'data-srcset' ) ? $attr( 'data-srcset' ) : $attr( 'data-lazy-srcset' );
+		}
+		if ( ! $src ) {
+			return array( $html, '' );
+		}
+
+		$new = preg_replace( '~\s(loading|fetchpriority|data-no-lazy|data-skip-lazy)\s*=\s*(["\']).*?\2~i', '', $tag );
+		if ( preg_match( '~\sclass\s*=\s*(["\'])~i', $new ) ) {
+			$new = preg_replace( '~(\sclass\s*=\s*(["\']))~i', '$1skip-lazy no-lazy ', $new, 1 );
+		} else {
+			$new = preg_replace( '~^<img\b~i', '<img class="skip-lazy no-lazy"', $new );
+		}
+		$new  = preg_replace( '~^<img\b~i', '<img loading="eager" fetchpriority="high" data-no-lazy="1" data-skip-lazy="1"', $new );
+		$html = substr_replace( $html, $new, $offset, strlen( $tag ) );
+
+		$preload = '<link rel="preload" as="image" fetchpriority="high" href="' . $src . '"';
+		if ( $srcset ) {
+			$preload .= ' imagesrcset="' . $srcset . '"';
+			if ( $sizes = $attr( 'sizes' ) ? $attr( 'sizes' ) : $attr( 'data-sizes' ) ) {
+				$preload .= ' imagesizes="' . $sizes . '"';
+			}
+		}
+		return array( $html, $preload . ' />' );
+	}
+	return array( $html, '' );
+}
+
+/**
+ * Give the page a <main> landmark and a target for the theme's
+ * "Skip to content" link (#content) when the page has neither.
+ * Uses the existing #content element, else the Elementor content wrapper.
+ *
+ * @param string $html
+ * @return string
+ */
+function ear_add_main_landmark( $html ) {
+	$clean    = preg_replace( '~<(script|style|template)\b.*?</\1\s*>|<!--.*?-->~is', '', $html );
+	$has_main = preg_match( '~<main\b|\srole\s*=\s*["\']main["\']~i', $clean );
+	$has_id   = preg_match( '~\sid\s*=\s*["\']content["\']~i', $clean );
+	if ( $has_main && $has_id ) {
+		return $html;
+	}
+	if ( $has_id ) {
+		return preg_replace( '~(<[a-z0-9]+\b)([^>]*\sid\s*=\s*["\']content["\'])~i', '$1 role="main"$2', $html, 1 );
+	}
+	// Elementor: the page/post/product body, not the header/footer templates.
+	$pattern = '~<(div|section)\b(?=[^>]*\sdata-elementor-type\s*=\s*["\'](?:wp-page|wp-post|single|single-page|single-post|product|archive|product-archive|search-results|error-404)["\'])([^>]*)>~i';
+	return preg_replace_callback( $pattern, static function ( $m ) use ( $has_main ) {
+		$attrs = $m[2];
+		$add   = ' id="content"' . ( $has_main ? '' : ' role="main"' );
+		if ( preg_match( '~\sid\s*=~i', $attrs ) ) {
+			$add = $has_main ? '' : ' role="main"';
+		}
+		return '<' . $m[1] . $add . $attrs . '>';
+	}, $html, 1 );
+}
