@@ -1,7 +1,9 @@
 <?php
 /**
  * Fix 3 (Offer schema with price + currency on the homepage) and
- * Fix 6 (Organization with sameAs links).
+ * Fix 6 (Organization with sameAs links), plus the official-brand signals:
+ * a Brand node, and brand/manufacturer on every Product (ours, Rank Math's
+ * and WooCommerce's), all pointing at this site.
  *
  * Output is server-rendered JSON-LD, so agents see it without running JavaScript.
  */
@@ -12,9 +14,16 @@ function ear_organization_node() {
 	$node = array(
 		'@type' => 'Organization',
 		'@id'   => home_url( '/#organization' ),
-		'name'  => get_bloginfo( 'name' ),
+		'name'  => ear_brand_name(),
 		'url'   => home_url( '/' ),
+		'brand' => ear_brand_node(),
 	);
+	if ( $alt = ear_brand_alternate_names() ) {
+		$node['alternateName'] = $alt;
+	}
+	if ( $desc = ear_brand_description() ) {
+		$node['description'] = $desc;
+	}
 	$logo_id = get_theme_mod( 'custom_logo' );
 	if ( $logo_id && ( $logo = wp_get_attachment_url( $logo_id ) ) ) {
 		$node['logo'] = $logo;
@@ -52,6 +61,8 @@ function ear_product_list_node() {
 			'@id'    => $d['url'] . '#product',
 			'name'   => $d['name'],
 			'url'    => $d['url'],
+			'brand'        => ear_brand_node(),
+			'manufacturer' => array( '@id' => home_url( '/#organization' ) ),
 			'offers' => array(
 				'@type'         => 'Offer',
 				'price'         => $d['price'],
@@ -85,7 +96,9 @@ function ear_product_list_node() {
 }
 
 add_action( 'wp_head', static function () {
-	$graph = array( ear_organization_node() );
+	// With Rank Math or Yoast active, their Organization node is enriched below
+	// instead of printing a second one.
+	$graph = ear_seo_plugin_active() ? array( ear_brand_node() ) : array( ear_organization_node() );
 	if ( is_front_page() ) {
 		$list = ear_product_list_node();
 		if ( $list ) {
@@ -97,24 +110,52 @@ add_action( 'wp_head', static function () {
 		. "</script>\n";
 }, 20 );
 
-/*
- * SEO plugins print their own Organization node. Add the same sameAs links to
- * it so every Organization node on the page agrees.
+/**
+ * Add our brand data to an Organization or Product node printed by another plugin.
+ *
+ * @param array $node
+ * @return array
  */
-$ear_merge_same_as = static function ( $data ) {
-	$same_as = ear_same_as();
-	if ( $same_as && is_array( $data ) ) {
-		$existing       = isset( $data['sameAs'] ) ? (array) $data['sameAs'] : array();
-		$data['sameAs'] = array_values( array_unique( array_merge( $existing, $same_as ) ) );
+function ear_enrich_node( $node ) {
+	if ( ! is_array( $node ) || empty( $node['@type'] ) ) {
+		return $node;
 	}
-	return $data;
-};
-add_filter( 'wpseo_schema_organization', $ear_merge_same_as );   // Yoast SEO.
-add_filter( 'rank_math/json_ld', static function ( $data ) use ( $ear_merge_same_as ) {  // Rank Math.
-	foreach ( (array) $data as $key => $node ) {
-		if ( is_array( $node ) && isset( $node['@type'] ) && array_intersect( (array) $node['@type'], array( 'Organization', 'Corporation', 'OnlineStore', 'Store' ) ) ) {
-			$data[ $key ] = $ear_merge_same_as( $node );
+	$types = (array) $node['@type'];
+
+	if ( array_intersect( $types, array( 'Organization', 'Corporation', 'OnlineStore', 'Store', 'OnlineBusiness' ) ) ) {
+		$same_as = ear_same_as();
+		if ( $same_as ) {
+			$existing       = isset( $node['sameAs'] ) ? (array) $node['sameAs'] : array();
+			$node['sameAs'] = array_values( array_unique( array_merge( $existing, $same_as ) ) );
 		}
+		$node['brand'] = ear_brand_node();
+		if ( empty( $node['alternateName'] ) && ( $alt = ear_brand_alternate_names() ) ) {
+			$node['alternateName'] = $alt;
+		}
+		if ( empty( $node['description'] ) && ( $desc = ear_brand_description() ) ) {
+			$node['description'] = $desc;
+		}
+	}
+
+	if ( in_array( 'Product', $types, true ) ) {
+		$brand = isset( $node['brand'] ) ? $node['brand'] : null;
+		$name  = is_array( $brand ) ? ( $brand['name'] ?? '' ) : (string) $brand;
+		if ( '' === $name || 0 === strcasecmp( $name, ear_brand_name() ) ) {
+			$node['brand'] = ear_brand_node();
+		}
+		if ( empty( $node['manufacturer'] ) ) {
+			$node['manufacturer'] = array( '@id' => home_url( '/#organization' ) );
+		}
+	}
+	return $node;
+}
+
+add_filter( 'wpseo_schema_organization', 'ear_enrich_node' );   // Yoast SEO.
+add_filter( 'wpseo_schema_product', 'ear_enrich_node' );
+add_filter( 'woocommerce_structured_data_product', 'ear_enrich_node' ); // WooCommerce's own Product schema.
+add_filter( 'rank_math/json_ld', static function ( $data ) {   // Rank Math (all nodes, incl. WooCommerce product).
+	foreach ( (array) $data as $key => $node ) {
+		$data[ $key ] = ear_enrich_node( $node );
 	}
 	return $data;
 }, 99 );

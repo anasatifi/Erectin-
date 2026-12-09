@@ -11,7 +11,18 @@ Fixes the eight agent-readiness findings for erectin.info (WordPress + WooCommer
 | 5 | No Content-Signal | Adds `Content-Signal: search=yes, ai-input=yes, ai-train=no` to the `User-agent: *` group of robots.txt | `includes/robots.php` |
 | 6 | No sameAs | `Organization` JSON-LD with `sameAs` from your config; also merged into Yoast / Rank Math's Organization node | `includes/schema.php` |
 | 7 | No Markdown | `Accept: text/markdown` (or `?format=markdown`) returns `text/markdown` for the homepage, pages, posts, products and shop/category pages. HTML gets `Vary: Accept` and a `<link rel="alternate" type="text/markdown">` | `includes/markdown.php` |
+| + | Official brand signals | `Brand` node (Erectin / إيريكتين) and `brand` + `manufacturer` on every Product — ours, Rank Math's and WooCommerce's — pointing at this site; Organization gets `alternateName` and an Arabic description | `includes/brand.php`, `includes/schema.php` |
+| + | AI engines | `/llms.txt` in Arabic: states this is the official Erectin site, lists products with prices, key pages and official profiles | `includes/llms.php` |
 | 8 | 4 `<h1>` elements | Keeps the first `<h1>` on each rendered page and demotes the rest to `<h2>` (scripts and comments untouched) | `includes/headings.php` |
+
+## Rank Math
+
+The plugin works alongside Rank Math and does not repeat it: titles, meta descriptions, Open Graph and the XML sitemap stay with Rank Math, and the plugin adds its brand and `sameAs` data into Rank Math's schema instead of printing a second Organization. In Rank Math:
+
+- **Titles & Meta → Local SEO**: set *Person or Company* to **Organization**, name **Erectin**, and upload the logo.
+- **Titles & Meta → Social Meta**: fill in the official social profiles.
+- **Instant Indexing**: enable it (IndexNow) so Bing and other engines pick up changes quickly.
+- **General Settings → Others / Webmaster Tools**: verify the site in Google Search Console and Bing Webmaster Tools and submit `sitemap_index.xml`.
 
 ## Install
 
@@ -33,6 +44,14 @@ define( 'EAR_CONTACT_EMAIL', 'support@erectin.info' ); // optional
 ```
 
 Only list profiles that are really yours; `sameAs` is omitted while this is empty.
+
+Brand text can be changed too (defaults shown):
+
+```php
+define( 'EAR_BRAND_NAME', 'Erectin' );
+define( 'EAR_BRAND_ALT_NAMES', 'إيريكتين,ايريكتين,Erectin Official,إيريكتين الموقع الرسمي' );
+define( 'EAR_BRAND_DESCRIPTION', 'الموقع الرسمي لعلامة Erectin (إيريكتين): كبسولات مكمّل غذائي للرجال. اطلب المنتج الأصلي مباشرة من المصدر.' );
+```
 
 **c. Check robots.txt (finding 5).** WordPress only generates robots.txt when there is **no physical `robots.txt` file** in the web root. If one exists (common with SEO plugins that write a file, or a hand-made file), add this under `User-agent: *` yourself:
 
@@ -85,6 +104,10 @@ curl -s https://erectin.info/ | grep -o '"sameAs":\[[^]]*\]'
 # 7 Markdown
 curl -si -H 'Accept: text/markdown' https://erectin.info/ | grep -i '^content-type'
 
+# Brand + llms.txt
+curl -s https://erectin.info/llms.txt | head -5
+curl -s https://erectin.info/ | grep -o '"@type":"Brand"' | head -1
+
 # 8 One h1
 curl -s https://erectin.info/ | grep -oi '<h1\b' | wc -l
 ```
@@ -93,6 +116,7 @@ curl -s https://erectin.info/ | grep -oi '<h1\b' | wc -l
 
 ```bash
 php tests/run.php            # headings, HTML→Markdown, Accept negotiation, robots.txt
+php tests/brand.php          # Brand node, Rank Math / WooCommerce schema enrichment
 node tests/webmcp.test.js    # WebMCP registration and execute → MCP endpoint
 ```
 

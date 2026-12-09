@@ -49,10 +49,10 @@ function ear_product_markdown_line( $product ) {
 	if ( null !== $d['price'] ) {
 		$line .= ' — ' . $d['price'] . ' ' . $d['currency'];
 		if ( $d['regular_price'] && $d['regular_price'] !== $d['price'] ) {
-			$line .= ' (regular ' . $d['regular_price'] . ' ' . $d['currency'] . ')';
+			$line .= ' (' . ear_label( 'regular' ) . ' ' . $d['regular_price'] . ' ' . $d['currency'] . ')';
 		}
 	}
-	$line .= $d['in_stock'] ? '' : ' — out of stock';
+	$line .= $d['in_stock'] ? '' : ' — ' . ear_label( 'out of stock' );
 	return $line;
 }
 
@@ -82,13 +82,13 @@ function ear_build_markdown() {
 		}
 		$products = ear_products();
 		if ( $products ) {
-			$lines = array( '## Products and prices', '' );
+			$lines = array( '## ' . ear_label( 'Products and prices' ), '' );
 			foreach ( $products as $product ) {
 				$lines[] = ear_product_markdown_line( $product );
 			}
 			if ( ear_pricing_url() ) {
 				$lines[] = '';
-				$lines[] = 'Full catalogue: ' . ear_pricing_url();
+				$lines[] = ear_label( 'Full catalogue' ) . ': ' . ear_pricing_url();
 			}
 			$parts[] = implode( "\n", $lines );
 		}
@@ -99,9 +99,9 @@ function ear_build_markdown() {
 			$d    = ear_product_data( $product );
 			$meta = array();
 			if ( null !== $d['price'] ) {
-				$meta[] = '- Price: ' . $d['price'] . ' ' . $d['currency'];
+				$meta[] = '- ' . ear_label( 'Price' ) . ': ' . $d['price'] . ' ' . $d['currency'];
 			}
-			$meta[] = '- Availability: ' . ( $d['in_stock'] ? 'in stock' : 'out of stock' );
+			$meta[] = '- ' . ear_label( 'Availability' ) . ': ' . ear_label( $d['in_stock'] ? 'in stock' : 'out of stock' );
 			if ( $d['sku'] ) {
 				$meta[] = '- SKU: ' . $d['sku'];
 			}
@@ -133,14 +133,14 @@ function ear_build_markdown() {
 
 	$links = ear_key_links();
 	if ( $links ) {
-		$lines = array( '## Site information', '' );
+		$lines = array( '## ' . ear_label( 'Site information' ), '' );
 		foreach ( $links as $label => $link ) {
 			$lines[] = '- [' . $label . '](' . $link . ')';
 		}
 		$parts[] = implode( "\n", $lines );
 	}
 
-	$front_matter = "---\ntitle: " . wp_json_encode( wp_strip_all_tags( wp_get_document_title() ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "\nurl: " . $url . "\n---\n\n";
+	$front_matter = "---\ntitle: " . wp_json_encode( wp_strip_all_tags( wp_get_document_title() ), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . "\nurl: " . $url . "\nlang: " . get_bloginfo( 'language' ) . "\n---\n\n";
 	$body         = implode( "\n\n", array_filter( array_map( 'trim', $parts ) ) ) . "\n";
 	return apply_filters( 'ear_markdown', $front_matter . preg_replace( "/\n{3,}/", "\n\n", $body ) );
 }
