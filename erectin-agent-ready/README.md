@@ -15,6 +15,7 @@ Fixes the eight agent-readiness findings for erectin.info (WordPress + WooCommer
 | + | AI engines | `/llms.txt` in Arabic: states this is the official Erectin site, lists products with prices, key pages and official profiles | `includes/llms.php` |
 | + | Image alt text, lighter pages | Empty `alt` on product and attachment images is filled from the product name or image title (camera file names skipped); WordPress emoji script removed | `includes/seo-extras.php` |
 | + | PageSpeed (LCP, landmarks) | The first large non-logo image loads eagerly with `fetchpriority="high"` and a `<link rel="preload">`, and is excluded from LiteSpeed / other lazy-loaders (`data-no-lazy`, `skip-lazy`). Pages without a `<main>` get `role="main"` and an `id="content"` target for the skip link | `includes/performance.php` |
+| + | Site icon (favicon) | The Erectin "E" icon on every page, the login screen and admin: SVG + ICO + 48/96/192 PNG, apple-touch-icon, `/site.webmanifest` (with a maskable icon) and `/favicon.ico`. Replaces the Customizer site icon and is used as the schema logo and MCP card icon. Google shows it next to search results after recrawling the homepage | `includes/favicon.php`, `assets/icons/` |
 | 8 | 4 `<h1>` elements | Keeps the first `<h1>` on each rendered page and demotes the rest to `<h2>` (scripts and comments untouched) | `includes/headings.php` |
 
 ## Rank Math
@@ -129,3 +130,4 @@ add_filter( 'ear_fix_headings', '__return_false' );          // keep the theme's
 add_filter( 'ear_key_links', fn( $links ) => array_diff_key( $links, [ 'Refunds & Returns' => 1 ] ) );
 add_filter( 'ear_product_limit', fn() => 24 );               // products in homepage schema / Markdown
 ```
+- **Favicon file in the web root.** If the server has its own `favicon.ico` next to `wp-config.php`, it is served instead of the plugin's. Replace it with `wp-content/plugins/erectin-agent-ready/assets/icons/favicon.ico` (or delete it). After that, request a recrawl of the homepage in Google Search Console (URL inspection → Request indexing); the icon in results updates within days to a few weeks.
