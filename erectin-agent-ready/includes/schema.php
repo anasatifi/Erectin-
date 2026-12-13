@@ -1,7 +1,8 @@
 <?php
 /**
  * Fix 3 (Offer schema with price + currency on the homepage, with each
- * product's real WooCommerce rating and latest reviews) and
+ * product's real WooCommerce rating and latest reviews, and the store's
+ * shipping and return policy on each Offer) and
  * Fix 6 (Organization with sameAs links), plus the official-brand signals:
  * a Brand node, and brand/manufacturer on every Product (ours, Rank Math's
  * and WooCommerce's), all pointing at this site.
@@ -128,6 +129,61 @@ function ear_product_reviews( $product_id, $limit = 3 ) {
 	return $out;
 }
 
+/**
+ * hasMerchantReturnPolicy and shippingDetails for every Offer on the homepage.
+ * The defaults repeat what Rank Math prints on each product page (one policy
+ * for the whole store); change them with the `ear_offer_policy` filter, or
+ * return an empty array to leave them out.
+ *
+ * @return array
+ */
+function ear_offer_policy_fields() {
+	$p = apply_filters( 'ear_offer_policy', array(
+		'countries'        => array( 'MA', 'SA', 'AE', 'QA', 'KW', 'BH', 'OM', 'EG', 'US', 'FR' ),
+		'currency'         => 'USD',
+		'shipping_rate'    => '17',
+		'handling_days'    => array( 1, 2 ),
+		'transit_days'     => array( 7, 10 ),
+		'return_days'      => 14,
+		'return_method'    => 'https://schema.org/ReturnByMail',
+		'return_fees'      => 'https://schema.org/ReturnShippingFees',
+		'return_fee_value' => '17',
+	) );
+	if ( empty( $p ) || empty( $p['countries'] ) ) {
+		return array();
+	}
+	$money = static function ( $value ) use ( $p ) {
+		return array( '@type' => 'MonetaryAmount', 'value' => (string) $value, 'currency' => $p['currency'] );
+	};
+	$days = static function ( array $range ) {
+		return array( '@type' => 'QuantitativeValue', 'minValue' => (int) $range[0], 'maxValue' => (int) $range[1], 'unitCode' => 'd' );
+	};
+	$return = array(
+		'@type'                => 'MerchantReturnPolicy',
+		'applicableCountry'    => $p['countries'],
+		'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+		'merchantReturnDays'   => (int) $p['return_days'],
+		'returnMethod'         => $p['return_method'],
+		'returnFees'           => $p['return_fees'],
+	);
+	if ( 'https://schema.org/ReturnShippingFees' === $p['return_fees'] ) {
+		$return['returnShippingFeesAmount'] = $money( $p['return_fee_value'] );
+	}
+	return array(
+		'shippingDetails'         => array(
+			'@type'               => 'OfferShippingDetails',
+			'shippingRate'        => $money( $p['shipping_rate'] ),
+			'shippingDestination' => array( '@type' => 'DefinedRegion', 'addressCountry' => $p['countries'] ),
+			'deliveryTime'        => array(
+				'@type'        => 'ShippingDeliveryTime',
+				'handlingTime' => $days( $p['handling_days'] ),
+				'transitTime'  => $days( $p['transit_days'] ),
+			),
+		),
+		'hasMerchantReturnPolicy' => $return,
+	);
+}
+
 /** @return array|null ItemList of products with Offers, for the homepage. */
 function ear_product_list_node() {
 	$items = array();
@@ -150,7 +206,7 @@ function ear_product_list_node() {
 				'availability'  => $d['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
 				'url'           => $d['url'],
 				'seller'        => array( '@id' => home_url( '/#organization' ) ),
-			),
+			) + ear_offer_policy_fields(),
 		);
 		if ( $d['sku'] ) {
 			$item['sku'] = $d['sku'];

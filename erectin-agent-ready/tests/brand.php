@@ -46,4 +46,9 @@ check( 'review list keeps only complete reviews', 1 === count( $r['review'] ) &&
 $r = ear_rating_fields( array( 'rating' => 5, 'rating_count' => 2, 'review_count' => 2 ), array() );
 check( 'rating without fetched reviews', isset( $r['aggregateRating'] ) && ! isset( $r['review'] ) );
 
+// Shipping and return policy on every Offer.
+$o = ear_offer_policy_fields();
+check( 'shipping details', 'OfferShippingDetails' === $o['shippingDetails']['@type'] && '17' === $o['shippingDetails']['shippingRate']['value'] && 10 === $o['shippingDetails']['deliveryTime']['transitTime']['maxValue'] && in_array( 'SA', $o['shippingDetails']['shippingDestination']['addressCountry'], true ) );
+check( 'return policy', 'MerchantReturnPolicy' === $o['hasMerchantReturnPolicy']['@type'] && 14 === $o['hasMerchantReturnPolicy']['merchantReturnDays'] && 'USD' === $o['hasMerchantReturnPolicy']['returnShippingFeesAmount']['currency'] );
+
 echo $fail ? "\n$fail failed\n" : "\nall passed\n"; exit( $fail ? 1 : 0 );
