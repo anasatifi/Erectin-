@@ -6,7 +6,7 @@ Fixes the eight agent-readiness findings for erectin.info (WordPress + WooCommer
 |---|---------|----------------------|------|
 | 1 | No WebMCP tools | Registers `search_products`, `get_product` and `get_store_info` with `navigator.modelContext.registerTool()` on page load; adds `toolname`/`tooldescription` to the product search form | `includes/webmcp.php`, `assets/webmcp.js` |
 | 2 | No MCP Server Card | Serves `/.well-known/mcp/server-card.json` for a real, read-only MCP server at `/wp-json/erectin/v1/mcp` (Streamable HTTP, JSON-RPC) with the same three tools | `includes/mcp.php` |
-| 3 | Prices need JavaScript | Server-rendered `ItemList` of `Product` + `Offer` (price, priceCurrency, availability) on the homepage, plus a "Prices" link to the shop page in the footer | `includes/schema.php`, `includes/links.php` |
+| 3 | Prices need JavaScript | Server-rendered `ItemList` of `Product` + `Offer` (price, priceCurrency, availability) on the homepage, with each product's real WooCommerce `aggregateRating` and its 3 latest rated reviews (left out for a product with no reviews, so Search Console's optional "review" / "aggregateRating" warnings go away without invented ratings), plus a "Prices" link to the shop page in the footer | `includes/schema.php`, `includes/links.php` |
 | 4 | No About link | Footer "Site information" nav linking About, Prices, Contact, Privacy, Terms, Refunds (whichever pages exist). Creates a **draft** About page on activation if none exists | `includes/links.php` |
 | 5 | No Content-Signal | Adds `Content-Signal: search=yes, ai-input=yes, ai-train=no` to the `User-agent: *` group of robots.txt | `includes/robots.php` |
 | 6 | No sameAs | `Organization` JSON-LD with `sameAs` from your config; also merged into Yoast / Rank Math's Organization node | `includes/schema.php` |
@@ -93,6 +93,7 @@ curl -s https://erectin.info/wp-json/erectin/v1/mcp -H 'Content-Type: applicatio
 
 # 3 Offer schema with prices on the homepage
 curl -s https://erectin.info/ | grep -o '"priceCurrency":"[A-Z]*"' | head -3
+curl -s https://erectin.info/ | grep -o '"aggregateRating":{[^}]*}' | head -3
 
 # 4 About link
 curl -s https://erectin.info/ | grep -o 'href="[^"]*about[^"]*"' | head -1

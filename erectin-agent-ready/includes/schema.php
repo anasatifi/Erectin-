@@ -1,6 +1,7 @@
 <?php
 /**
- * Fix 3 (Offer schema with price + currency on the homepage) and
+ * Fix 3 (Offer schema with price + currency on the homepage, with each
+ * product's real WooCommerce rating and latest reviews) and
  * Fix 6 (Organization with sameAs links), plus the official-brand signals:
  * a Brand node, and brand/manufacturer on every Product (ours, Rank Math's
  * and WooCommerce's), all pointing at this site.
@@ -48,6 +49,85 @@ function ear_organization_node() {
 	return apply_filters( 'ear_organization_node', $node );
 }
 
+/**
+ * aggregateRating and review for a product, built only from its real,
+ * approved WooCommerce reviews. Nothing is added when it has none.
+ *
+ * @param array $d       Output of ear_product_data().
+ * @param array $reviews Each: author, rating (1-5), date (Y-m-d), body.
+ * @return array
+ */
+function ear_rating_fields( array $d, array $reviews ) {
+	if ( empty( $d['rating_count'] ) || empty( $d['rating'] ) ) {
+		return array();
+	}
+	$fields = array(
+		'aggregateRating' => array(
+			'@type'       => 'AggregateRating',
+			'ratingValue' => round( (float) $d['rating'], 2 ),
+			'bestRating'  => 5,
+			'worstRating' => 1,
+			'ratingCount' => (int) $d['rating_count'],
+			'reviewCount' => max( (int) $d['review_count'], count( $reviews ) ),
+		),
+	);
+	$items = array();
+	foreach ( $reviews as $r ) {
+		if ( empty( $r['rating'] ) || '' === trim( (string) $r['author'] ) ) {
+			continue;
+		}
+		$item = array(
+			'@type'        => 'Review',
+			'author'       => array( '@type' => 'Person', 'name' => $r['author'] ),
+			'reviewRating' => array( '@type' => 'Rating', 'ratingValue' => (int) $r['rating'], 'bestRating' => 5, 'worstRating' => 1 ),
+		);
+		if ( ! empty( $r['date'] ) ) {
+			$item['datePublished'] = $r['date'];
+		}
+		if ( ! empty( $r['body'] ) ) {
+			$item['reviewBody'] = $r['body'];
+		}
+		$items[] = $item;
+	}
+	if ( $items ) {
+		$fields['review'] = $items;
+	}
+	return $fields;
+}
+
+/**
+ * The latest approved, rated WooCommerce reviews of a product.
+ *
+ * @param int $product_id
+ * @param int $limit
+ * @return array
+ */
+function ear_product_reviews( $product_id, $limit = 3 ) {
+	$comments = get_comments( array(
+		'post_id'  => $product_id,
+		'status'   => 'approve',
+		'type'     => 'review',
+		'number'   => $limit,
+		'orderby'  => 'comment_date_gmt',
+		'order'    => 'DESC',
+		'meta_key' => 'rating',
+	) );
+	$out = array();
+	foreach ( $comments as $c ) {
+		$rating = (int) get_comment_meta( $c->comment_ID, 'rating', true );
+		if ( $rating < 1 || $rating > 5 ) {
+			continue;
+		}
+		$out[] = array(
+			'author' => wp_strip_all_tags( $c->comment_author ),
+			'rating' => $rating,
+			'date'   => mysql2date( 'Y-m-d', $c->comment_date ),
+			'body'   => wp_trim_words( wp_strip_all_tags( $c->comment_content ), 60 ),
+		);
+	}
+	return $out;
+}
+
 /** @return array|null ItemList of products with Offers, for the homepage. */
 function ear_product_list_node() {
 	$items = array();
@@ -80,6 +160,9 @@ function ear_product_list_node() {
 		}
 		if ( $d['description'] ) {
 			$item['description'] = $d['description'];
+		}
+		if ( ! empty( $d['rating_count'] ) ) {
+			$item += ear_rating_fields( $d, ear_product_reviews( $d['id'] ) );
 		}
 		$items[] = array( '@type' => 'ListItem', 'position' => count( $items ) + 1, 'item' => $item );
 	}

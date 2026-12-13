@@ -62,6 +62,9 @@ function ear_product_data( $product ) {
 		'in_stock'      => $product->is_in_stock(),
 		'description'   => wp_strip_all_tags( $product->get_short_description() ? $product->get_short_description() : wp_trim_words( $product->get_description(), 60 ) ),
 		'image'         => $product->get_image_id() ? wp_get_attachment_url( $product->get_image_id() ) : null,
+		'rating'        => (float) $product->get_average_rating(),
+		'rating_count'  => (int) $product->get_rating_count(),
+		'review_count'  => (int) $product->get_review_count(),
 	);
 }
 

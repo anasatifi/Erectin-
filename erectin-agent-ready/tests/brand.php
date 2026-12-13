@@ -31,4 +31,19 @@ check( 'other brand left alone', 'Other' === $p['brand']['name'] );
 check( 'non-schema node untouched', array( '@type' => 'WebPage', 'x' => 1 ) === ear_enrich_node( array( '@type' => 'WebPage', 'x' => 1 ) ) );
 check( 'arabic label', 'من نحن' === ear_label( 'About' ) && 'Unknown' === ear_label( 'Unknown' ) );
 
+// Ratings come only from real reviews.
+check( 'no reviews -> no rating fields', array() === ear_rating_fields( array( 'rating' => 0, 'rating_count' => 0, 'review_count' => 0 ), array() ) );
+$r = ear_rating_fields(
+	array( 'rating' => 4.75, 'rating_count' => 4, 'review_count' => 4 ),
+	array(
+		array( 'author' => 'سعودي حر', 'rating' => 5, 'date' => '2026-10-01', 'body' => 'ممتاز' ),
+		array( 'author' => '', 'rating' => 5, 'date' => '', 'body' => '' ),
+		array( 'author' => 'Ali', 'rating' => 0, 'date' => '', 'body' => '' ),
+	)
+);
+check( 'aggregateRating from product data', 'AggregateRating' === $r['aggregateRating']['@type'] && 4.75 === $r['aggregateRating']['ratingValue'] && 4 === $r['aggregateRating']['ratingCount'] && 4 === $r['aggregateRating']['reviewCount'] );
+check( 'review list keeps only complete reviews', 1 === count( $r['review'] ) && 'سعودي حر' === $r['review'][0]['author']['name'] && 5 === $r['review'][0]['reviewRating']['ratingValue'] && '2026-10-01' === $r['review'][0]['datePublished'] );
+$r = ear_rating_fields( array( 'rating' => 5, 'rating_count' => 2, 'review_count' => 2 ), array() );
+check( 'rating without fetched reviews', isset( $r['aggregateRating'] ) && ! isset( $r['review'] ) );
+
 echo $fail ? "\n$fail failed\n" : "\nall passed\n"; exit( $fail ? 1 : 0 );
