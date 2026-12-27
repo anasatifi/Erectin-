@@ -135,6 +135,23 @@ body.single-product #commentform #submit {
 }
 
 /* 7) الهواتف */
+/* 7) الهاتف: الوصف المختصر بعرض البطاقة بدل عمود ضيق وطويل */
+@media (max-width: 767px) {
+  body.single-product div.product .woocommerce-product-details__short-description {
+    display: block;
+    width: auto;
+    margin: 0 -14px;
+    padding: 16px 14px 8px;
+    border-radius: 10px;
+  }
+  body.single-product div.product .woocommerce-product-details__short-description > * {
+    margin-bottom: 8px;
+  }
+  body.single-product div.product .woocommerce-product-details__short-description :is(p, li) {
+    line-height: 1.8;
+  }
+}
+
 @media (max-width: 767px) {
   body.single-product .main-header h1.header-title {
     font-size: clamp(20px, 6.2vw, 27px);
