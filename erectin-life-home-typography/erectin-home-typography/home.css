@@ -1,0 +1,165 @@
+/* erectin.life: الصفحة الرئيسية فقط. خط عربي واضح وأحجام أصغر. */
+
+/* 1) خط واحد واضح لكل النصوص، من دون لمس خطوط الأيقونات والنجوم */
+body.home,
+body.home :is(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, label, button, input, select, textarea),
+body.home :is(.button, .elementor, .elementor-widget, .elementor-heading-title, .accordion-header, .btn-order, .btn-pro),
+body.home :is(.erectin-trust-section, .erectin-usage-section, .erectin-ingredients-section, .erectin-testimonials-section, .erectin-full-width-section),
+body.home .erectin-premium-footer {
+  font-family: "Cairo", "Almarai", "IBM Plex Sans Arabic", sans-serif !important;
+}
+
+/* 2) التباعد بين الحروف يفكك الكلمة العربية، فنلغيه */
+body.home #site-content :is(h1, h2, h3, h4, h5, h6, p, li, a, span, strong, .elementor-widget, .elementor-counter-title) {
+  letter-spacing: 0 !important;
+}
+
+/* 3) العنوان الرئيسي: أصغر، أقل سماكة، في الوسط */
+body.home #site-content .elementor-element-42716e4,
+body.home #site-content .elementor-element-42716e4 .elementor-heading-title,
+body.home #site-content .elementor-element-eb754f5,
+body.home #site-content .elementor-element-eb754f5 .elementor-heading-title {
+  text-align: center;
+}
+body.home #site-content .elementor-element-42716e4 .elementor-heading-title {
+  color: #0a2540;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+body.home #site-content .elementor-element-42716e4 .elementor-heading-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 8px auto 0;
+  border-radius: 3px;
+  background: #379eff;
+}
+body.home #site-content .elementor-element-eb754f5 > .elementor-widget-container {
+  margin: 14px 0 0;
+}
+body.home #site-content .elementor-element-eb754f5 .elementor-heading-title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+body.home #site-content .elementor-element-c88744c h6 {
+  font-size: 18px;
+  line-height: 1.9;
+}
+
+/* 4) عناوين الأقسام */
+body.home #site-content .elementor-widget-text-editor h2,
+body.home #site-content .elementor-widget-text-editor h2 :is(strong, span),
+body.home #site-content :is(.trust-header, .usage-text-col, .ingredients-header, .testimonials-header, .pro-header) h2,
+body.home #site-content :is(.trust-header, .ingredients-header) h2 span {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+body.home #site-content :is(.trust-badge, .usage-text-col, .reviewer-details, .pro-card) h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body.home #site-content :is(.elementor-element-309ae18, .elementor-element-e9bf338) .elementor-heading-title {
+  line-height: 1.7;
+}
+
+/* عناوين البطاقات والأسئلة: مسافة كافية إذا انقسم العنوان إلى سطرين */
+body.home #site-content .elementor-widget-text-editor h6,
+body.home #site-content :is(h2, h3, h4, h5, h6).elementor-heading-title {
+  line-height: 1.6;
+}
+body.home #site-content .elementor-element-c88744c h6 {
+  line-height: 1.9;
+}
+
+body.home #site-content .elementor-accordion-title {
+  line-height: 1.7;
+}
+
+/* الأزرار وأسماء المنتجات: وزن واضح */
+body.home #site-content :is(.elementor-button-text, .woocommerce-loop-product__title, .button) {
+  font-weight: 700;
+}
+
+/* 5) النصوص العادية: سطور متباعدة ومريحة */
+body.home #site-content .elementor-widget-text-editor p {
+  line-height: 1.9;
+}
+body.home #site-content .elementor-widget-text-editor p > strong {
+  font-weight: 700;
+}
+
+/* 6) الهواتف */
+@media (max-width: 767px) {
+  body.home #site-content .elementor-element-42716e4 .elementor-heading-title {
+    font-size: clamp(22px, 7.2vw, 30px);
+  }
+  body.home #site-content .elementor-element-eb754f5 > .elementor-widget-container {
+    margin-top: 10px;
+  }
+  body.home #site-content .elementor-element-eb754f5 .elementor-heading-title {
+    font-size: clamp(16px, 4.7vw, 19px);
+  }
+  body.home #site-content .elementor-element-c88744c > .elementor-widget-container {
+    margin: 0 -32px;
+  }
+  body.home #site-content .elementor-element-c88744c h6 {
+    font-size: 15px;
+  }
+  body.home #site-content .elementor-widget-text-editor h2,
+  body.home #site-content .elementor-widget-text-editor h2 :is(strong, span),
+  body.home #site-content :is(.trust-header, .usage-text-col, .ingredients-header, .testimonials-header, .pro-header) h2,
+  body.home #site-content :is(.trust-header, .ingredients-header) h2 span {
+    font-size: clamp(20px, 6.2vw, 25px);
+  }
+  body.home #site-content .elementor-heading-title:is(h6) {
+    font-size: 15px;
+  }
+  body.home #site-content :is(.elementor-element-309ae18, .elementor-element-e9bf338) .elementor-heading-title {
+    font-size: 14px;
+  }
+  body.home #site-content :is(.trust-badge, .usage-text-col, .reviewer-details, .pro-card) h3,
+  body.home #site-content .woocommerce-loop-product__title {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  body.home #site-content :is(p, .usage-steps li, .review-text) {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  body.home #site-content .reviewer-location {
+    font-size: 12.5px;
+  }
+  body.home #site-content :is(.testimonials-header, .pro-header) p {
+    text-align: right; /* الضبط الكامل يترك فراغات كبيرة بين الكلمات في الشاشات الضيقة */
+  }
+  body.home #site-content .elementor-accordion-title {
+    font-size: 15px;
+  }
+  body.home #site-content .accordion-header {
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 14px 16px;
+  }
+  body.home #site-content .accordion-header span.eng-name {
+    font-size: 13px;
+  }
+  body.home #site-content :is(.btn-order, .btn-pro, .elementor-button-text) {
+    font-size: 16px;
+  }
+  body.home #site-content .elementor-counter-number-wrapper,
+  body.home #site-content .elementor-counter-number-wrapper span {
+    font-size: 44px;
+  }
+}
+
+/* 7) الهواتف الصغيرة جدا: بطاقات هذا القسم كانت أعرض من الشاشة */
+@media (max-width: 380px) {
+  body.home #site-content .pro-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
