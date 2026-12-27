@@ -1,0 +1,193 @@
+/* erectin.life: صفحات المنتجات فقط. خط عربي واضح وأحجام أصغر. */
+
+/* 1) خط واحد واضح، من دون لمس خطوط الأيقونات والنجوم */
+body.single-product,
+body.single-product :is(h1, h2, h3, h4, h5, h6, p, ul, ol, li, blockquote, table, th, td, label, button, input, select, textarea, .button),
+body.single-product :is(#content, .summary, .entry-summary, .product_meta, .comment-reply-title),
+body.single-product .woocommerce-product-details__short-description span,
+body.single-product #tab-description,
+body.single-product #tab-description :is(h1, h2, h3, h4, h5, h6, p, span, strong, b, ul, ol, li, a, td, th),
+body.single-product .erectin-premium-footer {
+  font-family: "Cairo", "Almarai", "IBM Plex Sans Arabic", sans-serif !important;
+}
+
+/* 2) التباعد بين الحروف يفكك الكلمة العربية، فنلغيه */
+body.single-product :is(.main-header, div.product) :is(h1, h2, h3, h4, h5, h6, p, li, a, span, strong, bdi, label, time, button, .breadcrumbs, .price) {
+  letter-spacing: 0 !important;
+}
+
+/* 3) عنوان المنتج: أصغر، أقل سماكة، في الوسط */
+body.single-product .main-header h1.header-title {
+  color: #0a2540;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-transform: none;
+  text-wrap: balance;
+}
+body.single-product .main-header h1.header-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 8px auto 16px;
+  border-radius: 3px;
+  background: #379eff;
+}
+body.single-product .main-header .breadcrumbs {
+  line-height: 1.2;
+  text-transform: none;
+}
+
+/* 4) ملخص المنتج */
+body.single-product.woocommerce div.product .summary .price {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+body.single-product.woocommerce div.product .summary .price ins {
+  font-weight: 700;
+}
+body.single-product div.product form.cart .button.single_add_to_cart_button {
+  font-size: 18px !important;
+  line-height: 1.5;
+}
+body.single-product div.product .woocommerce-product-details__short-description :is(p, li) {
+  font-size: 15px;
+  line-height: 1.9;
+}
+body.single-product div.product .product_meta > span {
+  font-size: 15px;
+}
+
+/* 5) الوصف: كان رفيعا جدا */
+body.single-product #tab-description :is(p, li, span, td) {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.9 !important;
+}
+body.single-product #tab-description :is(strong, b),
+body.single-product #tab-description :is(strong, b) span {
+  font-weight: 700 !important;
+}
+body.single-product #tab-description :is(h1, h2) {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 1.6 !important;
+}
+body.single-product #tab-description :is(h3, h4) {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  line-height: 1.6 !important;
+}
+body.single-product #tab-description :is(h5, h6):not(:first-of-type) {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body.single-product #tab-description :is(h1, h2, h3, h4, h5, h6) :is(span, strong, b, a) {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  line-height: inherit !important;
+}
+/* أحجام مكتوبة يدويا داخل نصوص بعض المنتجات */
+body.single-product #tab-description :is(p, li, td) :is(span, strong, b, a),
+body.single-product .woocommerce-product-details__short-description span {
+  font-size: inherit !important;
+}
+
+/* 6) التبويبات والمراجعات والمنتجات ذات الصلة */
+body.single-product div.product .woocommerce-tabs ul.tabs li a {
+  font-size: 17px;
+}
+body.single-product div.product :is(.woocommerce-tabs h5, .woocommerce-Reviews-title, .woocommerce-Reviews-title span) {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body.single-product #reviews .comment-text p {
+  line-height: 1.9;
+}
+body.single-product.woocommerce #reviews #comments ol.commentlist li .comment-text p.meta {
+  font-size: 15px;
+  line-height: 1.7;
+}
+body.single-product.woocommerce #reviews #comments ol.commentlist li .comment-text p.meta strong {
+  font-weight: 700;
+}
+body.single-product #review_form .comment-reply-title,
+body.single-product :is(.related, .upsells).products > :is(h2, h4, h6) {
+  font-size: 19px;
+  line-height: 1.6;
+}
+body.single-product :is(.related, .upsells).products ul.products li.product .woocommerce-loop-product__title {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+body.single-product #commentform #submit {
+  padding: 12px 16px !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.6;
+}
+
+/* 7) الهواتف */
+@media (max-width: 767px) {
+  body.single-product .main-header h1.header-title {
+    font-size: clamp(20px, 6.2vw, 27px);
+  }
+  body.single-product .main-header .breadcrumbs {
+    font-size: 12px;
+  }
+  body.single-product.woocommerce div.product .summary .price {
+    font-size: 23px;
+  }
+  body.single-product div.product form.cart .button.single_add_to_cart_button {
+    font-size: 17px !important;
+  }
+  body.single-product div.product .woocommerce-product-details__short-description :is(p, li),
+  body.single-product #reviews .comment-text p {
+    font-size: 14.5px;
+  }
+  body.single-product div.product .product_meta > span {
+    font-size: 14px;
+  }
+  body.single-product div.product .product_meta a {
+    font-size: 13px;
+  }
+  body.single-product div.product .woocommerce-review-link,
+  body.single-product.woocommerce #reviews #comments ol.commentlist li .comment-text p.meta {
+    font-size: 14px;
+  }
+  body.single-product #tab-description :is(p, li, span, td) {
+    font-size: 15px;
+  }
+  body.single-product #tab-description :is(h1, h2) {
+    font-size: 17px !important;
+  }
+  body.single-product #tab-description :is(h3, h4) {
+    font-size: 16px !important;
+  }
+  body.single-product #tab-description :is(h5, h6):not(:first-of-type) {
+    font-size: 15.5px;
+  }
+  body.single-product div.product .woocommerce-tabs ul.tabs li a {
+    font-size: 15px;
+  }
+  body.single-product div.product :is(.woocommerce-tabs h5, .woocommerce-Reviews-title, .woocommerce-Reviews-title span),
+  body.single-product #review_form .comment-reply-title,
+  body.single-product :is(.related, .upsells).products > :is(h2, h4, h6) {
+    font-size: 17px;
+  }
+  body.single-product :is(.related, .upsells).products ul.products li.product .woocommerce-loop-product__title {
+    font-size: 15px;
+  }
+  body.single-product #review_form label,
+  body.single-product #review_form .comment-notes,
+  body.single-product #review_form .comment-notes span {
+    font-size: 14px;
+  }
+}

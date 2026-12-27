@@ -1,18 +1,32 @@
 <?php
 /**
- * Plugin Name: Erectin home typography
- * Description: خط عربي واضح وأحجام أصغر للصفحة الرئيسية فقط.
+ * Plugin Name: Erectin typography
+ * Description: خط عربي واضح وأحجام أصغر للصفحة الرئيسية وصفحات المنتجات.
  *
- * Front page only. Nothing in the theme, Elementor data or images is changed.
- * To undo: delete this file and the erectin-home-typography folder.
+ * Front page: home.css. Single products: product.css. Nothing in the theme,
+ * Elementor data, product text or images is changed.
+ * To undo one part, delete its CSS file. To undo all, delete this file and
+ * the erectin-home-typography folder.
  */
 
 defined( 'ABSPATH' ) || exit;
 
+function erectin_typography_file() {
+	if ( is_front_page() ) {
+		$name = 'home.css';
+	} elseif ( is_singular( 'product' ) ) {
+		$name = 'product.css';
+	} else {
+		return '';
+	}
+	$file = __DIR__ . '/erectin-home-typography/' . $name;
+	return is_readable( $file ) ? $file : '';
+}
+
 add_action(
 	'wp_enqueue_scripts',
 	static function () {
-		if ( is_front_page() ) {
+		if ( erectin_typography_file() ) {
 			wp_enqueue_style(
 				'erectin-home-font',
 				'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap',
@@ -27,11 +41,8 @@ add_action(
 add_action(
 	'wp_head',
 	static function () {
-		if ( ! is_front_page() ) {
-			return;
-		}
-		$file = __DIR__ . '/erectin-home-typography/home.css';
-		if ( is_readable( $file ) ) {
+		$file = erectin_typography_file();
+		if ( $file ) {
 			echo "<style id=\"erectin-home-typography\">\n" . file_get_contents( $file ) . "</style>\n"; // phpcs:ignore
 		}
 	},
