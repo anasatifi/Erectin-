@@ -1,10 +1,11 @@
 <?php
 /**
  * Plugin Name: Erectin typography
- * Description: خط عربي واضح وأحجام أصغر للصفحة الرئيسية وصفحات المنتجات.
+ * Description: خط عربي واضح وأحجام أصغر للصفحة الرئيسية وصفحات المنتجات والمتجر والتصنيفات.
  *
- * Front page: home.css. Single products: product.css. Nothing in the theme,
- * Elementor data, product text or images is changed.
+ * Front page: home.css. Single products: product.css. Shop, product
+ * categories and tags: shop.css. Nothing in the theme, Elementor data,
+ * product text or images is changed.
  * To undo one part, delete its CSS file. To undo all, delete this file and
  * the erectin-home-typography folder.
  */
@@ -16,6 +17,8 @@ function erectin_typography_file() {
 		$name = 'home.css';
 	} elseif ( is_singular( 'product' ) ) {
 		$name = 'product.css';
+	} elseif ( is_post_type_archive( 'product' ) || is_tax( array( 'product_cat', 'product_tag' ) ) ) {
+		$name = 'shop.css';
 	} else {
 		return '';
 	}

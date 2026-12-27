@@ -1,0 +1,85 @@
+/* erectin.life: المتجر وتصنيفات ووسوم المنتجات فقط. خط عربي واضح وأحجام أصغر. */
+
+/* 1) خط واحد واضح، من دون لمس خطوط الأيقونات والنجوم */
+body.woocommerce.archive,
+body.woocommerce.archive :is(h1, h2, h3, h4, h5, h6, p, ul, ol, li, label, button, input, select, option, textarea, .button),
+body.woocommerce.archive .erectin-premium-footer {
+  font-family: "Cairo", "Almarai", "IBM Plex Sans Arabic", sans-serif !important;
+}
+
+/* 2) التباعد بين الحروف يفكك الكلمة العربية، فنلغيه */
+body.woocommerce.archive :is(.main-header, #main) :is(h1, h2, h3, p, a, li, span, bdi, select, .breadcrumbs, .price) {
+  letter-spacing: 0 !important;
+}
+
+/* 3) عنوان الصفحة: أصغر، في الوسط */
+body.woocommerce.archive .main-header h1.header-title {
+  color: #0a2540;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  text-transform: none;
+  text-wrap: balance;
+}
+body.woocommerce.archive .main-header h1.header-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 8px auto 16px;
+  border-radius: 3px;
+  background: #379eff;
+}
+body.woocommerce.archive .main-header .breadcrumbs {
+  line-height: 1.2;
+  text-transform: none;
+}
+
+/* 4) عدد النتائج وقائمة الترتيب */
+body.woocommerce.archive .woocommerce-result-count {
+  font-size: 16px;
+  line-height: 1.6;
+}
+body.woocommerce.archive .woocommerce-ordering select {
+  max-width: 14rem;
+  padding: 9px 34px 9px 16px; /* السهم على اليمين كان يغطي أول حرف */
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 5) بطاقات المنتجات */
+body.woocommerce.archive ul.products.columns-3 li.product .woocommerce-loop-product__title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+body.woocommerce.archive ul.products li.product .price,
+body.woocommerce.archive ul.products li.product .price ins {
+  font-weight: 700;
+}
+body.woocommerce.archive ul.products li.product .button {
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (min-width: 769px) {
+  body.woocommerce.archive ul.products.columns-3 li.product .woocommerce-loop-product__title {
+    max-height: 3.2em; /* سطران كاملان بارتفاع السطر الجديد */
+  }
+}
+
+/* 6) الهواتف */
+@media (max-width: 767px) {
+  body.woocommerce.archive .main-header h1.header-title {
+    font-size: clamp(20px, 6.2vw, 27px);
+  }
+  body.woocommerce.archive .main-header .breadcrumbs {
+    font-size: 12px;
+  }
+  body.woocommerce.archive .woocommerce-result-count {
+    font-size: 15px;
+  }
+  body.woocommerce.archive ul.products.columns-3 li.product .woocommerce-loop-product__title {
+    font-size: 17px;
+  }
+}
