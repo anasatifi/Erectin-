@@ -4,7 +4,8 @@
  * Description: خط عربي واضح وأحجام أصغر للصفحة الرئيسية وصفحات المنتجات والمتجر والتصنيفات.
  *
  * Front page: home.css. Single products: product.css. Shop, product
- * categories and tags: shop.css. Nothing in the theme, Elementor data,
+ * categories and tags: shop.css. The "buy now" button on product cards, on
+ * all of these pages: buy-button.css. Nothing in the theme, Elementor data,
  * product text or images is changed.
  * To undo one part, delete its CSS file. To undo all, delete this file and
  * the erectin-home-typography folder.
@@ -46,7 +47,12 @@ add_action(
 	static function () {
 		$file = erectin_typography_file();
 		if ( $file ) {
-			echo "<style id=\"erectin-home-typography\">\n" . file_get_contents( $file ) . "</style>\n"; // phpcs:ignore
+			$css    = file_get_contents( $file );
+			$button = __DIR__ . '/erectin-home-typography/buy-button.css';
+			if ( is_readable( $button ) ) {
+				$css .= file_get_contents( $button );
+			}
+			echo "<style id=\"erectin-home-typography\">\n" . $css . "</style>\n"; // phpcs:ignore
 		}
 	},
 	1000

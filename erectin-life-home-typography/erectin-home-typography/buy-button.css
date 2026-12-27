@@ -1,0 +1,12 @@
+/* زر الشراء في بطاقات المنتجات: في وسط البطاقة، ومسافة بين السلة والكلمة */
+body:is(.home, .woocommerce) ul.products li.product .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px auto 0;
+}
+body:is(.home, .woocommerce) ul.products li.product .button::before {
+  flex: none;
+  margin: 0;
+}
